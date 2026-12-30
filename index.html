@@ -1,0 +1,541 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRCTC - Railway Reservation Portal</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --navy: #0b2c5c;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    .topbar {
+      background: var(--navy); color: white; padding: 14px 28px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 4px solid #f59e0b;
+    }
+    .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand span { color: #fbbf24; }
+    .topbar-right { font-size: 13px; color: #cbd5e1; }
+
+    .container { max-width: 1220px; margin: 22px auto; padding: 0 18px; }
+
+    .search-bar {
+      background: var(--card); border-radius: 10px; padding: 16px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 22px;
+      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 14px; align-items: end;
+    }
+    @media (max-width: 850px) { .search-bar { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 5px; text-transform: uppercase; }
+    .search-bar label { margin-top: 0; }
+    select, input {
+      width: 100%; padding: 9px 11px; border-radius: 6px;
+      border: 1px solid var(--border); background: white; color: var(--text); font-size: 14px;
+    }
+    button {
+      padding: 10px 16px; border-radius: 6px; border: none;
+      background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 14px;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.danger { background: var(--danger); }
+    button.secondary { background: #475569; }
+    button.print-btn { background: #0f766e; margin-top: 14px; width: 100%; }
+
+    .main-grid { display: grid; grid-template-columns: 360px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 950px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border-radius: 10px; padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07); border: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 12px; font-size: 17px; color: var(--navy);
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;
+    }
+
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 6px; font-size: 13px; display: none; }
+    .msg.show { display: block; }
+    .msg.ok { background: #dcfce7; border: 1px solid #86efac; color: #166534; }
+    .msg.warn { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; }
+    .msg.err { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+
+    .train-card {
+      background: var(--card); border-radius: 10px; padding: 18px 20px;
+      margin-bottom: 18px; border-left: 5px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .train-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .train-no { font-weight: 800; color: var(--navy); font-size: 15px; }
+    .route { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .badge { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    .badge.full { background: #fee2e2; color: #b91c1c; }
+
+    .coach-tabs { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    .coach-tab {
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1;
+    }
+
+    .seat-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 8px 0 14px; }
+    @media (max-width: 700px) { .seat-grid { grid-template-columns: repeat(6, 1fr); } }
+    .seat {
+      height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569;
+      cursor: pointer; transition: 0.15s;
+    }
+    .seat.booked { background: #ef4444; color: white; border-color: #dc2626; cursor: not-allowed; }
+    .seat.available { background: #f0fdf4; color: #166534; border-color: #86efac; }
+    .seat.selected { background: #2563eb; color: white; border-color: #1d4ed8; transform: scale(1.08); }
+
+    .list-section { margin-top: 10px; }
+    .list-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; margin: 10px 0 6px; }
+    ul { list-style: none; padding: 0; margin: 0 0 12px; }
+    li {
+      padding: 7px 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+      border-radius: 6px; margin-bottom: 5px; font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tag-conf { color: #166534; font-weight: 700; font-size: 12px; }
+    .tag-wait { color: #b45309; font-weight: 700; font-size: 12px; }
+
+    /* E-Ticket Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 999;
+    }
+    .modal-overlay.show { display: flex; }
+    .ticket-box {
+      background: white; width: 100%; max-width: 520px; border-radius: 10px;
+      padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      border-top: 6px solid var(--navy); position: relative;
+    }
+    .ticket-header { display: flex; justify-content: space-between; border-bottom: 2px dashed #cbd5e1; padding-bottom: 12px; margin-bottom: 12px; }
+    .ticket-title { font-weight: 800; color: var(--navy); font-size: 16px; }
+    .ticket-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+    .ticket-row span:first-child { color: var(--muted); font-weight: 600; }
+    .close-btn { position: absolute; top: 12px; right: 14px; background: transparent; color: #64748b; font-size: 18px; padding: 4px 8px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      .modal-overlay.show, .modal-overlay.show * { visibility: visible; }
+      .modal-overlay.show { position: absolute; left: 0; top: 0; background: white; }
+      .close-btn, .print-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">IRCTC <span>Railway Reservation Portal</span></div>
+    <div class="topbar-right">24×7 Online Booking | Indian Railways</div>
+  </div>
+
+  <div class="container">
+    <div class="search-bar">
+      <div>
+        <label>Select Train & Route</label>
+        <select id="bookTrain"></select>
+      </div>
+      <div>
+        <label>Travel Class</label>
+        <select id="bookClass">
+          <option value="SL">Sleeper (SL) - ₹450</option>
+          <option value="3A">AC 3 Tier (3A) - ₹1,150</option>
+          <option value="2A">AC 2 Tier (2A) - ₹1,650</option>
+        </select>
+      </div>
+      <div>
+        <label>Journey Date</label>
+        <input id="bookDate" type="date" />
+      </div>
+      <div>
+        <button onclick="document.getElementById('bookName').focus()">Book Now</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <div class="card">
+          <h2>Passenger Details</h2>
+          <label>Passenger Full Name</label>
+          <input id="bookName" placeholder="e.g. Noor Sameeha" />
+          <label>Age</label>
+          <input id="bookAge" type="number" min="1" max="120" placeholder="e.g. 21" />
+          <label>Gender</label>
+          <select id="bookGender">
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+          </select>
+          <label>Berth Preference</label>
+          <select id="bookBerth">
+            <option value="Lower">Lower (LB)</option>
+            <option value="Middle">Middle (MB)</option>
+            <option value="Upper">Upper (UB)</option>
+            <option value="Side Lower">Side Lower (SL)</option>
+            <option value="Side Upper">Side Upper (SU)</option>
+          </select>
+          <label>Quota</label>
+          <select id="bookQuota">
+            <option value="GN">General (GN)</option>
+            <option value="TQ">Tatkal (TQ) +₹300</option>
+          </select>
+          <button style="width: 100%; margin-top: 16px;" onclick="handleBook()">Book Ticket</button>
+          <div id="bookMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h2>PNR Enquiry / Cancellation</h2>
+          <label>Enter 8-Digit PNR (e.g. 84100001)</label>
+          <input id="pnrInput" placeholder="e.g. 84100001" />
+          <button class="secondary" style="width: 100%; margin-top: 10px;" onclick="handleLookup()">Check PNR Status</button>
+          <button class="danger" style="width: 100%; margin-top: 8px;" onclick="handleCancel()">Cancel Ticket</button>
+          <div id="pnrMsg" class="msg"></div>
+        </div>
+      </div>
+
+      <div>
+        <div id="trainsContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Ticket Modal -->
+  <div id="ticketModal" class="modal-overlay">
+    <div class="ticket-box">
+      <button class="close-btn" onclick="closeModal()">✕</button>
+      <div class="ticket-header">
+        <div class="ticket-title">Electronic Reservation Slip (ERS)</div>
+        <div style="font-size:12px;color:#64748b;">IRCTC Portal</div>
+      </div>
+      <div id="ticketContent"></div>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <script>
+    const CLASS_CONFIG = {
+      SL: { label: "Sleeper (SL)", coaches: ["S1", "S2", "S3"], seatsPerCoach: 72, fare: 450 },
+      "3A": { label: "AC 3 Tier (3A)", coaches: ["B1", "B2"], seatsPerCoach: 64, fare: 1150 },
+      "2A": { label: "AC 2 Tier (2A)", coaches: ["A1"], seatsPerCoach: 46, fare: 1650 }
+    };
+
+    function seatToBerth(seatNum) {
+      const mod = seatNum % 8;
+      if (mod === 1 || mod === 4) return "Lower (LB)";
+      if (mod === 2 || mod === 5) return "Middle (MB)";
+      if (mod === 3 || mod === 6) return "Upper (UB)";
+      if (mod === 7) return "Side Lower (SL)";
+      return "Side Upper (SU)";
+    }
+
+    class PassengerNode {
+      constructor(pnr, name, age, gender, coach, seat, berth, cls, fare, quota, date) {
+        this.pnr = pnr; this.name = name; this.age = age; this.gender = gender;
+        this.coach = coach; this.seat = seat; this.berth = berth; this.cls = cls;
+        this.fare = fare; this.quota = quota; this.date = date;
+        this.next = null;
+      }
+    }
+
+    class PassengerList {
+      constructor() { this.head = null; this.count = 0; }
+      append(node) {
+        if (!this.head) this.head = node;
+        else {
+          let cur = this.head;
+          while (cur.next) cur = cur.next;
+          cur.next = node;
+        }
+        this.count++;
+      }
+      remove(pnr) {
+        let cur = this.head, prev = null;
+        while (cur) {
+          if (cur.pnr === pnr) {
+            if (prev) prev.next = cur.next; else this.head = cur.next;
+            this.count--;
+            return cur;
+          }
+          prev = cur; cur = cur.next;
+        }
+        return null;
+      }
+      find(pnr) {
+        let cur = this.head;
+        while (cur) { if (cur.pnr === pnr) return cur; cur = cur.next; }
+        return null;
+      }
+      toArray() {
+        const arr = []; let cur = this.head;
+        while (cur) { arr.push(cur); cur = cur.next; }
+        return arr;
+      }
+    }
+
+    class WaitlistQueue {
+      constructor() { this.items = []; }
+      enqueue(item) { this.items.push(item); }
+      dequeue() { return this.items.shift(); }
+      removeByPnr(pnr) {
+        const idx = this.items.findIndex(x => x.pnr === pnr);
+        if (idx !== -1) return this.items.splice(idx, 1)[0];
+        return null;
+      }
+      size() { return this.items.length; }
+      toArray() { return [...this.items]; }
+    }
+
+    class Train {
+      constructor(no, name, from, to, dep, arr) {
+        this.no = no; this.name = name; this.from = from; this.to = to;
+        this.dep = dep; this.arr = arr;
+        this.coachMap = {};
+        for (const clsKey in CLASS_CONFIG) {
+          const cfg = CLASS_CONFIG[clsKey];
+          this.coachMap[clsKey] = {};
+          cfg.coaches.forEach(c => {
+            this.coachMap[clsKey][c] = new Array(cfg.seatsPerCoach).fill(null);
+          });
+        }
+        this.confirmed = new PassengerList();
+        this.waitlist = new WaitlistQueue();
+        this.nextPnr = 84100001;
+      }
+
+      findFreeSeat(clsKey) {
+        const cfg = CLASS_CONFIG[clsKey];
+        const map = this.coachMap[clsKey];
+        for (let c of cfg.coaches) {
+          const seats = map[c];
+          for (let i = 0; i < seats.length; i++) {
+            if (seats[i] === null) return { coach: c, seat: i + 1 };
+          }
+        }
+        return null;
+      }
+
+      book(name, age, gender, berthPref, clsKey, quota, date) {
+        const cfg = CLASS_CONFIG[clsKey];
+        const pnr = this.nextPnr++;
+        const fare = cfg.fare + (quota === "TQ" ? 300 : 0);
+        const free = this.findFreeSeat(clsKey);
+        if (free) {
+          this.coachMap[clsKey][free.coach][free.seat - 1] = pnr;
+          const allottedBerth = seatToBerth(free.seat);
+          const node = new PassengerNode(pnr, name, age, gender, free.coach, free.seat, allottedBerth, cfg.label, fare, quota, date);
+          this.confirmed.append(node);
+          return { pnr, status: "CONFIRMED", node, msg: `CONFIRMED | Coach ${free.coach}, Seat ${free.seat} (${allottedBerth}) | Fare ₹${fare}` };
+        } else {
+          const entry = { pnr, name, age, gender, berthPref, cls: cfg.label, clsKey, fare, quota, date };
+          this.waitlist.enqueue(entry);
+          return { pnr, status: "WAITLIST", entry, msg: `WL ${this.waitlist.size()} | Waitlisted (${cfg.label}) | Fare ₹${fare} if confirmed` };
+        }
+      }
+
+      cancel(pnr) {
+        const node = this.confirmed.remove(pnr);
+        if (node) {
+          const clsKey = Object.keys(CLASS_CONFIG).find(k => CLASS_CONFIG[k].label === node.cls);
+          if (clsKey && this.coachMap[clsKey][node.coach]) {
+            this.coachMap[clsKey][node.coach][node.seat - 1] = null;
+          }
+          if (this.waitlist.size() > 0) {
+            const w = this.waitlist.dequeue();
+            const free = this.findFreeSeat(w.clsKey) || { coach: "S1", seat: 1 };
+            this.coachMap[w.clsKey][free.coach][free.seat - 1] = w.pnr;
+            const wNode = new PassengerNode(w.pnr, w.name, w.age, w.gender, free.coach, free.seat, seatToBerth(free.seat), w.cls, w.fare, w.quota, w.date);
+            this.confirmed.append(wNode);
+            return { ok: true, msg: `Cancelled PNR ${pnr}. Waitlisted PNR ${w.pnr} (${w.name}) promoted to ${free.coach} / Seat ${free.seat}.`, promotedPnr: w.pnr };
+          }
+          return { ok: true, msg: `Cancelled PNR ${pnr}. Seat ${node.coach}-${node.seat} released.` };
+        }
+        const wRemoved = this.waitlist.removeByPnr(pnr);
+        if (wRemoved) return { ok: true, msg: `Removed PNR ${pnr} from waitlist.` };
+        return { ok: false, msg: `PNR ${pnr} not found.` };
+      }
+    }
+
+    const trainsMap = {};
+    const pnrMap = {};
+    trainsMap["12627"] = new Train("12627", "Karnataka Express", "New Delhi (NDLS)", "Bengaluru (SBC)", "20:20", "06:40");
+    trainsMap["12621"] = new Train("12621", "Tamil Nadu Express", "New Delhi (NDLS)", "Chennai (MAS)", "22:30", "07:15");
+
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = `msg show ${type}`;
+    }
+
+    function populateTrains() {
+      const sel = document.getElementById("bookTrain");
+      sel.innerHTML = "";
+      for (const no in trainsMap) {
+        const t = trainsMap[no];
+        const opt = document.createElement("option");
+        opt.value = no;
+        opt.textContent = `${t.no} - ${t.name} (${t.from} → ${t.to})`;
+        sel.appendChild(opt);
+      }
+      // Default date = tomorrow
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      document.getElementById("bookDate").value = d.toISOString().split("T")[0];
+    }
+
+    function handleBook() {
+      const trainNo = document.getElementById("bookTrain").value;
+      const clsKey = document.getElementById("bookClass").value;
+      const date = document.getElementById("bookDate").value;
+      const name = document.getElementById("bookName").value.trim();
+      const age = Number(document.getElementById("bookAge").value);
+      const gender = document.getElementById("bookGender").value;
+      const berthPref = document.getElementById("bookBerth").value;
+      const quota = document.getElementById("bookQuota").value;
+
+      if (!name || !age) return showMsg("bookMsg", "Please enter valid passenger name and age.", "err");
+      if (!date) return showMsg("bookMsg", "Please select journey date.", "err");
+
+      const t = trainsMap[trainNo];
+      const res = t.book(name, age, gender, berthPref, clsKey, quota, date);
+      pnrMap[res.pnr] = { trainNo, status: res.status, fare: res.fare || (res.entry ? res.entry.fare : 0) };
+
+      showMsg("bookMsg", `PNR: ${res.pnr} | ${name} | ${res.msg}`, res.status === "CONFIRMED" ? "ok" : "warn");
+      document.getElementById("bookName").value = "";
+      document.getElementById("bookAge").value = "";
+      render();
+
+      // Open printable ticket
+      if (res.status === "CONFIRMED") {
+        openTicketModal(res.node, t);
+      }
+    }
+
+    function handleCancel() {
+      const pnr = Number(document.getElementById("pnrInput").value.trim());
+      if (!pnr) return showMsg("pnrMsg", "Enter a valid PNR number.", "err");
+      const entry = pnrMap[pnr];
+      if (!entry) return showMsg("pnrMsg", "PNR not found.", "err");
+
+      const t = trainsMap[entry.trainNo];
+      const res = t.cancel(pnr);
+      delete pnrMap[pnr];
+
+      if (res.ok && res.promotedPnr) {
+        if (pnrMap[res.promotedPnr]) pnrMap[res.promotedPnr].status = "CONFIRMED";
+      }
+      showMsg("pnrMsg", res.msg, res.ok ? "ok" : "err");
+      render();
+    }
+
+    function handleLookup() {
+      const pnr = Number(document.getElementById("pnrInput").value.trim());
+      if (!pnr) return showMsg("pnrMsg", "Enter a valid PNR number.", "err");
+      const entry = pnrMap[pnr];
+      if (!entry) return showMsg("pnrMsg", "PNR not found.", "err");
+
+      const t = trainsMap[entry.trainNo];
+      const node = t.confirmed.find(pnr);
+      if (node) {
+        showMsg("pnrMsg", `CONFIRMED | PNR ${pnr} | ${node.name} | ${node.coach}/${node.seat} (${node.berth})`, "ok");
+        openTicketModal(node, t);
+      } else {
+        showMsg("pnrMsg", `WAITLISTED | PNR ${pnr} | ${t.name}`, "warn");
+      }
+    }
+
+    function openTicketModal(node, train) {
+      const content = document.getElementById("ticketContent");
+      content.innerHTML = `
+        <div class="ticket-row"><span>PNR Number</span><strong>${node.pnr}</strong></div>
+        <div class="ticket-row"><span>Train</span><strong>${train.no} - ${train.name}</strong></div>
+        <div class="ticket-row"><span>Journey</span><strong>${train.from} → ${train.to}</strong></div>
+        <div class="ticket-row"><span>Date & Timing</span><strong>${node.date} | Dep ${train.dep}</strong></div>
+        <div class="ticket-row"><span>Passenger</span><strong>${node.name} (${node.age}/${node.gender[0]})</strong></div>
+        <div class="ticket-row"><span>Class & Quota</span><strong>${node.cls} / ${node.quota}</strong></div>
+        <div class="ticket-row"><span>Coach / Seat</span><strong>${node.coach} / ${node.seat} (${node.berth})</strong></div>
+        <div class="ticket-row"><span>Total Fare</span><strong>₹${node.fare}</strong></div>
+        <div style="margin-top:14px;font-size:12px;color:#64748b;text-align:center;">This is a computer-generated demo ticket. Carry valid ID proof during journey.</div>
+      `;
+      document.getElementById("ticketModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("ticketModal").classList.remove("show");
+    }
+
+    function render() {
+      const container = document.getElementById("trainsContainer");
+      const selectedCls = document.getElementById("bookClass").value;
+      container.innerHTML = "";
+
+      for (const no in trainsMap) {
+        const t = trainsMap[no];
+        const cfg = CLASS_CONFIG[selectedCls];
+        const map = t.coachMap[selectedCls];
+        const totalSeats = cfg.coaches.length * cfg.seatsPerCoach;
+        const bookedInClass = cfg.coaches.reduce((acc, c) => acc + map[c].filter(x => x !== null).length, 0);
+        const freeCount = totalSeats - bookedInClass;
+
+        const coachHtml = cfg.coaches.map(c => {
+          const arr = map[c];
+          const taken = arr.filter(x => x !== null).length;
+          return `<div class="coach-tab">${c} (${arr.length - taken}/${arr.length} avail)</div>`;
+        }).join("");
+
+        const firstCoach = cfg.coaches[0];
+        const seatGridHtml = map[firstCoach].map((s, i) =>
+          `<div class="seat ${s ? 'booked' : 'available'}" title="Seat ${i + 1}: ${seatToBerth(i + 1)}${s ? ' (Booked)' : ''}">${i + 1}</div>`
+        ).join("");
+
+        const confHtml = t.confirmed.toArray().map(p =>
+          `<li><span><strong>PNR ${p.pnr}</strong> — ${p.name} (${p.age}${p.gender[0]}) — ${p.quota}</span><span class="tag-conf">${p.coach} / Seat ${p.seat} (${p.berth})</span></li>`
+        ).join("") || `<li style="color:#94a3b8">No confirmed passengers yet</li>`;
+
+        const waitHtml = t.waitlist.toArray().map((w, i) =>
+          `<li><span><strong>WL #${i + 1}</strong> — PNR ${w.pnr} — ${w.name} (${w.age}${w.gender[0]})</span><span class="tag-wait">WAITLIST</span></li>`
+        ).join("") || `<li style="color:#94a3b8">Waitlist empty</li>`;
+
+        const card = document.createElement("div");
+        card.className = "train-card";
+        card.innerHTML = `
+          <div class="train-top">
+            <div>
+              <div class="train-no">${t.no} — ${t.name}</div>
+              <div class="route">${t.from} → ${t.to} | Dep: ${t.dep} • Arr: ${t.arr}</div>
+            </div>
+            <span class="badge ${freeCount === 0 ? 'full' : ''}">${cfg.label} Avail: ${freeCount}/${totalSeats}</span>
+          </div>
+          <div class="coach-tabs">${coachHtml}</div>
+          <div class="list-title">Coach ${firstCoach} Seat Map (Click green seats | Red = Booked)</div>
+          <div class="seat-grid">${seatGridHtml}</div>
+          <div class="list-section">
+            <div class="list-title">Confirmed Passengers (${t.confirmed.count})</div>
+            <ul>${confHtml}</ul>
+            <div class="list-title">Waitlist (${t.waitlist.size()})</div>
+            <ul>${waitHtml}</ul>
+          </div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    document.getElementById("bookClass").addEventListener("change", render);
+    populateTrains();
+    render();
+  </script>
+</body>
+</html>
